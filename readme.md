@@ -1,6 +1,6 @@
 # anomalous-crates-desktop-theme
 
-anomalous-desktop-theme. This unit mounts at `crates/desktop-theme` in
+Desktop theme definitions and frame asset exporter. This unit mounts at `crates/desktop-theme` in
 [Anomalous](https://github.com/exec-software/exec-anomalous).
 
 ## Build and test
