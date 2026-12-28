@@ -12,7 +12,7 @@ const frame_states: [&str; 4] = ["active", "inactive", "maximized", "tiled"];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut check = false;
-    let mut output = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/desktop/frames");
+    let mut output = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/frames");
     let mut arguments = env::args().skip(1);
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
@@ -70,6 +70,25 @@ fn collect_files(root: &Path, directory: &Path, files: &mut BTreeSet<String>) ->
     for item in fs::read_dir(directory)? {
         let item = item?;
         let kind = item.file_type()?;
+        // Check the generated tree strictly, apart from its top-level package metadata.
+        if directory == root {
+            let name = item.file_name();
+            let name = name.to_str().unwrap_or("");
+            if (kind.is_dir() && matches!(name, ".git" | ".execute"))
+                || (kind.is_file()
+                    && matches!(
+                        name,
+                        ".git"
+                            | ".gitignore"
+                            | "djinn.anomalous-assets-frames.nildata"
+                            | "license"
+                            | "version"
+                            | "package.md"
+                    ))
+            {
+                continue;
+            }
+        }
         if kind.is_dir() {
             collect_files(root, &item.path(), files)?;
         } else if kind.is_file() {
@@ -315,7 +334,7 @@ fn contact_sheet() -> String {
 
 fn manifest() -> String {
     let mut out = String::from(
-        "{\n  \"schema\": 1,\n  \"id\": \"anomalous-native-frames\",\n  \"role\": \"compiled-recipe-reference-export\",\n  \"generator\": \"cargo run -p anomalous-desktop-theme --example export_assets --target x86_64-unknown-linux-gnu\",\n  \"source\": \"crates/anomalous-desktop-theme/src/assets.rs\",\n  \"source_view_box\": [0, 0, 24, 24],\n  \"raster_size\": {\"minimum\": 8, \"maximum\": 32, \"samples_per_pixel\": 16},\n  \"control_ids\": [\"minimize\", \"maximize\", \"restore\", \"close\"],\n  \"control_states\": [\"normal\", \"hover\", \"pressed\", \"inactive\", \"disabled\"],\n  \"frame_states\": [\"active\", \"inactive\", \"maximized\", \"tiled\"],\n  \"runtime_external_asset_loading\": false,\n  \"themes\": [\n",
+        "{\n  \"schema\": 1,\n  \"id\": \"anomalous-native-frames\",\n  \"role\": \"compiled-recipe-reference-export\",\n  \"generator\": \"cargo run -p anomalous-desktop-theme --example export_assets --target x86_64-unknown-linux-gnu\",\n  \"source\": \"crates/desktop-theme/src/assets.rs\",\n  \"source_view_box\": [0, 0, 24, 24],\n  \"raster_size\": {\"minimum\": 8, \"maximum\": 32, \"samples_per_pixel\": 16},\n  \"control_ids\": [\"minimize\", \"maximize\", \"restore\", \"close\"],\n  \"control_states\": [\"normal\", \"hover\", \"pressed\", \"inactive\", \"disabled\"],\n  \"frame_states\": [\"active\", \"inactive\", \"maximized\", \"tiled\"],\n  \"runtime_external_asset_loading\": false,\n  \"themes\": [\n",
     );
     for (index, (id, mode)) in themes().into_iter().enumerate() {
         let theme = builtin(mode, density_mode::comfortable);
@@ -340,7 +359,7 @@ are the authoritative source for these generated assets.\n\n\
 ## Source and regeneration\n\n\
 Do not edit exported SVGs or the manifest by hand. The authoritative window\n\
 controls are the bounded vectors in\n\
-`crates/anomalous-desktop-theme/src/assets.rs`. Native composition samples\n\
+`crates/desktop-theme/src/assets.rs`. Native composition samples\n\
 those same recipes with integer 4 x 4 coverage; SVG exports retain the original\n\
 round-cap segments. The coverage approximation is native renderer behavior,\n\
 not a promise that a browser's SVG rasterizer returns identical pixels.\n\n\
